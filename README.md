@@ -32,8 +32,16 @@ Open [Forum](http://127.0.0.1:4310/) and [Agora](http://127.0.0.1:4311/) on the 
 1. Convene Sales and Marketing in Forum. A simulation returns labeled examples, independent of your brief. For model-generated positions choose Independent or Adversarial with a configured local service. The latter inserts a challenge before synthesis. Check the minutes, then record the actual outcome when known.
 2. In Agora open an illustrator role. Set a 3000-cent ceiling and a quality floor of 80. Record completed, authorized auditions, including a generalist baseline. Enter every attempt in the billable quantity and all other costs once in overhead. Use one unit for a single subscription period. No payments or trial jobs are triggered.
 3. Score anonymized revisions. A 500-cent total for two accepted assets costs $2.50 each. A 300-cent total for one costs $3.00. Eligible offers are ordered by this measure, breaking ties on quality. The operator may choose a different offer or close without hiring.
-4. Request an appointment. In Forum inspect the worker version, artifact, price, expiry and digest. Approve once and activate locally or reject. Reload Agora to see the state. Record a separate holdout before closing. Suspension and termination apply only to the local record.
+4. Choose a budget owner and request an appointment. Set both monthly caps under [Finance](http://127.0.0.1:4310/finance) before approving a positive estimate. In Forum inspect the worker version, artifact, price, expiry and digest. Approve once and activate locally or reject. Reload Agora to see the state. Record a separate holdout before closing. Suspension and termination apply only to the local record.
 5. Use Forum to propose a department assignment, approve its exact scope and activate it. With a configured model, activation runs one local drafting call for the listed department. A proposal labeled Local record only creates a ledger entry. Failed draft attempts consume the grant. Request a new approval to retry. No purchase, publication or third-party access is authorized.
+
+## Finance
+
+[Finance](http://127.0.0.1:4310/finance) tracks USD amounts by UTC calendar month. The director sets recurring caps for the organization and each department. Positive estimates require both limits. Approval reserves capacity and activation rechecks both balances. Budget changes do not authorize any purchase.
+
+Enter costs manually with a unique reference. Reconcile active estimates under Commitments instead of entering a second expense. An estimate stays reserved across months and suspension until settlement or termination. An unused approval releases capacity on expiry or revocation. Posted costs can exceed caps and reduce available headroom. Void incorrect entries before re-entering them. Month-end forecast equals the mean daily actuals multiplied by calendar days plus outstanding reservations. No cloud bills or payments are imported automatically.
+
+When Finance participates, the common meeting brief includes aggregate department amounts if available. Agent names and invoice references are excluded from this summary. EVP_MODEL_FINANCE selects a local model override.
 
 ## Executive runtime
 

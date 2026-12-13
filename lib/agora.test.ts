@@ -42,19 +42,19 @@ it("locks the grade, requires all scores and compares accepted work", () => {
   run(s, { ...trial, rate: "500", accepted: "0" });
   run(s, grade);
   expect(() => run(s, grade)).toThrow();
-  expect(() => run(s, { ...grade, op: "request" })).toThrow();
+  expect(() => run(s, { ...grade, op: "request", department: "Marketing" })).toThrow();
   const second = j.bids[1];
   if (!second) throw Error();
   run(s, { ...grade, bid: second.id });
   expect(perAccepted(second)).toBe(Infinity);
   expect(perAccepted(b)).toBe(502.5);
   expect(rank(j)).toEqual([b]);
-  run(s, { ...grade, op: "request" });
+  run(s, { ...grade, op: "request", department: "Marketing" });
   expect(s.requests[0]).toMatchObject({
     status: "pending",
-    terms: { action: "appoint", cents: 1005 },
+    terms: { action: "appoint", department: "Marketing", cents: 1005 },
   });
-  expect(() => run(s, { ...grade, op: "request" })).toThrow();
+  expect(() => run(s, { ...grade, op: "request", department: "Marketing" })).toThrow();
 });
 it("rules out unqualified, over-budget and invalid offers", () => {
   const { s, j, b, trial, grade } = setup();
@@ -64,5 +64,5 @@ it("rules out unqualified, over-budget and invalid offers", () => {
   b.score = 90;
   j.cap = 999;
   expect(rank(j)).toHaveLength(0);
-  expect(() => run(s, { ...grade, op: "request" })).toThrow();
+  expect(() => run(s, { ...grade, op: "request", department: "Marketing" })).toThrow();
 });

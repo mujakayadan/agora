@@ -1,5 +1,5 @@
 import { type Ledger, org, read } from "@/lib/ledger";
-import { cost, eligible, jobs, type Opening, perAccepted, rank } from "@/lib/market";
+import { cost, departments, eligible, jobs, type Opening, perAccepted, rank } from "@/lib/market";
 import { Frame, Input, Money, Op } from "./ui";
 export const dynamic = "force-dynamic";
 const endpoint = "/api/market";
@@ -70,7 +70,17 @@ function Job({ job: j, s }: { job: Opening; s: Ledger }) {
                     <Op name="grade">Lock score</Op>
                   </>
                 ) : !blind && !q && eligible(j, b) ? (
-                  <Op name="request">Request local appointment in Forum</Op>
+                  <>
+                    <label>
+                      Budget owner
+                      <select name="department">
+                        {departments.map((d) => (
+                          <option key={d}>{d}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <Op name="request">Request local appointment in Forum</Op>
+                  </>
                 ) : q?.status === "executed" && !b.holdout ? (
                   <>
                     <Input name="result" limit={1000} label="Holdout outcome and actual cost" />
