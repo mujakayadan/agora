@@ -1,5 +1,13 @@
 import { type Ledger, org, read } from "@/lib/ledger";
-import { cost, departments, eligible, jobs, type Opening, perAccepted, rank } from "@/lib/market";
+import {
+  activeDepartments,
+  cost,
+  eligible,
+  jobs,
+  type Opening,
+  perAccepted,
+  rank,
+} from "@/lib/market";
 import { Frame, Input, Money, Op } from "./ui";
 export const dynamic = "force-dynamic";
 const endpoint = "/api/market";
@@ -74,7 +82,7 @@ function Job({ job: j, s }: { job: Opening; s: Ledger }) {
                     <label>
                       Budget owner
                       <select name="department">
-                        {departments.map((d) => (
+                        {activeDepartments(s).map((d) => (
                           <option key={d}>{d}</option>
                         ))}
                       </select>

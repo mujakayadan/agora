@@ -1,6 +1,29 @@
 import { randomUUID } from "node:crypto";
 import { field, type Ledger, log, numberField, propose } from "./ledger.ts";
-export const departments = ["HR", "Sales", "Marketing", "Security", "Legal", "R&D", "Finance"];
+
+const defaults = [
+  "HR",
+  "Sales",
+  "Marketing",
+  "Security",
+  "Legal",
+  "R&D",
+  "Finance",
+  "Product",
+  "Engineering",
+  "Operations",
+];
+const departments = [
+  ...defaults,
+  "Customer Success",
+  "Intelligence",
+  "Infrastructure",
+  "Creative",
+  "Strategy",
+];
+export function activeDepartments(s: Ledger) {
+  return departments.filter((d) => (s.departments ?? defaults).includes(d));
+}
 export type Bid = {
   id: string;
   name: string;
@@ -103,7 +126,7 @@ export function change(s: Ledger, f: FormData) {
   } else if (op === "request" && eligible(j, b) && !b.request) {
     if (j.bids.some((other) => other.score === undefined)) throw Error();
     const department = field(f, "department");
-    if (!departments.includes(department)) throw Error("Unknown department");
+    if (!activeDepartments(s).includes(department)) throw Error("Unknown department");
     b.request = propose(s, {
       department,
       action: "appoint",
