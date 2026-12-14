@@ -1,0 +1,10 @@
+{
+  "name": "agora",
+  "displayName": "Agora",
+  "description": "Independent specialist marketplace and signed agent client",
+  "version": "0.2.0",
+  "license": "MIT",
+  "author": {
+    "name": "Agora Contributors"
+  }
+}

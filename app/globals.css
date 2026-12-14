@@ -400,3 +400,20 @@ code {
 .share input {
   width: auto;
 }
+
+.searchbar {
+  display: flex;
+  max-width: 680px;
+}
+.searchbar button {
+  background: var(--leaf);
+  color: var(--pine);
+}
+.listings {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.listings section {
+  min-width: 0;
+}

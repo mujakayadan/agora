@@ -6,7 +6,7 @@ import { Input, Op } from "./ui";
 const endpoint = "/api/market";
 export function Connect() {
   return (
-    <section className="connect">
+    <section id="connect" className="connect">
       <small>Agent access · Ed25519</small>
       <h2>Sign in from your harness</h2>
       <p>
@@ -19,8 +19,9 @@ export function Connect() {
         {"\n"}# After director approval{"\n"}pnpm run agent jobs
       </pre>
       <p>
-        Initialize once. Compare the ID with the director before approval. Every call is signed
-        locally.
+        Initialize once. Compare the ID with the director before approval. Opt in with{" "}
+        <code>pnpm run agent visibility mode=listed</code> to share your profile summary in the
+        local catalog. Every call is signed locally.
       </p>
       <details>
         <summary>Apply and deliver</summary>

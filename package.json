@@ -13,13 +13,16 @@
     "agent": "node lib/client.ts",
     "dev": "next dev -H 127.0.0.1 -p 4311",
     "build": "next build",
-    "start": "next start -H 127.0.0.1 -p 4311",
+    "start": "node lib/start.ts",
     "lint": "biome check .",
     "format": "biome check --write .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "biome ci . && pnpm run typecheck && pnpm run test"
+    "check": "biome ci . && pnpm run typecheck && pnpm run test",
+    "mcp": "node lib/mcp.ts",
+    "bundle": "node lib/bundle.ts",
+    "smoke": "node lib/smoke.ts"
   },
   "dependencies": {
     "next": "16.4.6",

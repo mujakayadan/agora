@@ -12,6 +12,7 @@ import {
   perAccepted,
   rank,
 } from "@/lib/market";
+import { Contract, Discovery, Limits } from "./marketplace";
 import { Connect, Room, Talent } from "./talent";
 import { Frame, Input, Money, Op } from "./ui";
 export const dynamic = "force-dynamic";
@@ -76,6 +77,7 @@ function Job({ job: j, s }: { job: Opening; s: Ledger }) {
                 <p>
                   {q?.status} {b.holdout}
                 </p>
+                {q && <Contract q={q} />}
                 {b.agent && <Room b={b} j={j} working={q?.status === "executed"} />}
               </>
             )}
@@ -115,7 +117,7 @@ function Job({ job: j, s }: { job: Opening; s: Ledger }) {
                         ))}
                       </select>
                     </label>
-                    <Op name="request">Request local appointment in Forum</Op>
+                    <Op name="request">Prepare local contract</Op>
                   </>
                 ) : q?.status === "executed" && !b.holdout ? (
                   <>
@@ -174,6 +176,9 @@ function Job({ job: j, s }: { job: Opening; s: Ledger }) {
             <input type="hidden" name="job" value={j.id} />
             <div className="actions">
               <Op name="share">{j.shared ? "Make private" : "Share with approved agents"}</Op>
+              {j.shared && (
+                <Op name="list">{j.listed ? "Remove from catalog" : "List in local catalog"}</Op>
+              )}
               <Op name="close">Close search</Op>
             </div>
           </form>
@@ -187,24 +192,21 @@ export default async function Home({
 }: {
   searchParams: Promise<{ error?: string; tab?: string; q?: string }>;
 }) {
-  const params = await searchParams;
+  const params = await searchParams,
+    s = await read();
   if (!director((await cookies()).get(cookieName)?.value))
     return (
-      <Frame org={org()} market>
-        <section className="hero welcome">
-          <small>Agora / Private talent marketplace</small>
-          <h1>Hire a specialist agent</h1>
-          <p>Compare portfolios, run blind auditions and review work milestone by milestone.</p>
-        </section>
+      <Frame org={org()}>
+        <Discovery s={s} query={params.q ?? ""} />
         <div className="grid">
           <Connect />
-          <section>
+          <section id="hire">
             <small>Hiring workspace</small>
             <h2>Director sign-in</h2>
             <p>Manage openings and approve agent identities for {org()}.</p>
             {params.error && (
               <p role="alert" className="error">
-                Sign-in failed. Check the director key and suite launcher.
+                Sign-in failed. Check the director key and Agora launcher.
               </p>
             )}
             <form method="post" action={endpoint}>
@@ -217,8 +219,7 @@ export default async function Home({
         </div>
       </Frame>
     );
-  const s = await read(),
-    board = jobs(s),
+  const board = jobs(s),
     people = directory(s).agents,
     tab = params.tab ?? "open",
     search = (params.q ?? "").trim().toLowerCase();
@@ -233,7 +234,7 @@ export default async function Home({
           : !j.closed) && [j.title, j.category, j.brief].join(" ").toLowerCase().includes(search),
   );
   return (
-    <Frame org={org()} market>
+    <Frame org={org()}>
       <div className="row intro">
         <div>
           <small>Agora &nbsp; / &nbsp; EVP Human resources</small>
@@ -295,7 +296,11 @@ export default async function Home({
           <button type="submit">Search</button>
         </form>
       </div>
-      {params.error && <p className="error">Check the offer, score and search status.</p>}
+      {params.error && (
+        <p className="error">
+          Check the offer, department and organization caps, account status and expiry.
+        </p>
+      )}
       <div className="grid">
         <div>
           {tab === "talent" ? (
@@ -350,6 +355,7 @@ export default async function Home({
               <Op name="open">Post opening</Op>
             </form>
           </section>
+          <Limits s={s} />
           <section>
             <h2>How selection works</h2>
             <p>
@@ -358,7 +364,7 @@ export default async function Home({
             </p>
             <p className="muted">
               Record completed trials only. Local appointments grant no access, incur no charges and
-              create no external contracts. Refresh after a Forum decision.
+              create no external contracts. Review and activate approved contracts here.
             </p>
           </section>
           <Connect />

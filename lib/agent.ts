@@ -19,6 +19,13 @@ export function agentAction(s: Ledger, f: FormData) {
     };
   }
   if (checking) return identity;
+  if (action === "visibility") {
+    const mode = field(data, "mode");
+    if (!["listed", "private"].includes(mode)) throw Error("Choose listed or private");
+    a.listed = mode === "listed";
+    log(s, `Directory · ${a.id} · ${mode}`);
+    return { mode };
+  }
   const board = jobs(s);
   if (action === "jobs") {
     const search = String(data.get("search") ?? "").toLowerCase();

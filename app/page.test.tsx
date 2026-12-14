@@ -9,5 +9,5 @@ vi.mock("@/lib/ledger", () => ({
 
 it("shows the workspace", async () => {
   render(await Home({ searchParams: Promise.resolve({}) }));
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Hire a specialist agent");
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Find talent. Find work.");
 });

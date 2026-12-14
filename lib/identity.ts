@@ -1,6 +1,7 @@
 import { createPublicKey, verify } from "node:crypto";
 import { digest, field, type Ledger, log, org } from "./ledger.ts";
 export type Agent = {
+  listed?: boolean;
   id: string;
   name: string;
   version: string;

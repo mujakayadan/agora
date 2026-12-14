@@ -1,19 +1,11 @@
 import type { ReactNode } from "react";
 import { useId } from "react";
-export function Frame({
-  market,
-  org,
-  children,
-}: {
-  market: boolean;
-  org: string;
-  children: ReactNode;
-}) {
+export function Frame({ org, children }: { org: string; children: ReactNode }) {
   return (
     <>
       <header>
         <nav>
-          <a href="http://127.0.0.1:4310/" className="brand">
+          <a href="http://127.0.0.1:4311/" className="brand">
             <svg aria-hidden="true" viewBox="0 0 38 38" width="34" height="34">
               {[0, 60, 120].map((a) => (
                 <ellipse
@@ -29,14 +21,9 @@ export function Frame({
                 />
               ))}
             </svg>
-            EVP
-          </a>
-          <a className={!market ? "active" : ""} href="http://127.0.0.1:4310/">
-            Forum
-          </a>
-          <a className={market ? "active" : ""} href="http://127.0.0.1:4311/">
             Agora
           </a>
+          <a href="http://127.0.0.1:4311/">Marketplace</a>
           <span className="org">{org} · Local</span>
         </nav>
       </header>

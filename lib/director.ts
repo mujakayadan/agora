@@ -8,7 +8,7 @@ function equal(a: string, b: string) {
 }
 function mac(body: string) {
   const verifier = process.env.AGORA_VERIFIER;
-  if (!verifier || !/^[a-f0-9]{64}$/.test(verifier)) throw Error("Start via Plenum");
+  if (!verifier || !/^[a-f0-9]{64}$/.test(verifier)) throw Error("Start Agora with pnpm start");
   return createHmac("sha256", verifier).update(`${org()}.${body}`).digest("hex");
 }
 export function login(key: string) {

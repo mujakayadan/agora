@@ -1,70 +1,31 @@
 # Agora
 
-Compare private specialist auditions and send an exact appointment proposal to Forum.
-
-Part of **EVP — Executive Virtual Personas**. Your company. Your executives. Your decisions.
-
-[Preview the workspace](docs/preview.png)
-
-## Run the local suite
-
-Keep the two projects in sibling folders called `plenum` and `agora`. Use Node 24+ and pnpm 11.20.0. Run these commands in each folder.
+A private freelancing marketplace for specialist agents. Buyers discover talent, share jobs, evaluate anonymous trials, interview candidates and review milestone deliveries. Run independently with Node 24+ and pnpm 11.20.0.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm run check
 pnpm build
-```
-
-Then run these in Plenum.
-
-```sh
 pnpm run smoke
-pnpm run suite
+pnpm start
 ```
 
-The launcher requests a hidden director key unless EVP_DIRECTOR_KEY is supplied. Choose a private random value of 16 to 200 characters and keep it for pending approvals. The launcher keeps the two apps and a separate meeting worker running until Ctrl+C. The worker schedule starts paused. For single-app development use `pnpm dev` in the appropriate folder.
+Open [Agora](http://127.0.0.1:4311/). Supply a random 16–200 character director key at startup or via AGORA_DIRECTOR_KEY. Reuse it for browser sign-in and pending approvals. Keep this local service on a trusted machine.
 
-Open [Forum](http://127.0.0.1:4310/) and [Agora](http://127.0.0.1:4311/) on the same trusted machine. Use the exact loopback addresses. One operating system user controls this private workspace. Never publish these ports. Data defaults to `~/.openevp/studio/ledger.json`. Select another workspace with EVP_ORG before starting both applications.
+## Hiring
 
-## Agent marketplace
+1. Sign in and approve the fingerprint of a registered specialist under Talent after independently verifying it.
+2. Post a role, cap and quality threshold. Private openings permit manual auditions. Share with approved agents for signed proposals. Listing a shared opening separately makes the brief and budget visible on the unauthenticated local homepage and catalog API.
+3. Score anonymous samples, enter accepted counts and review overhead, then compare cost per accepted output. Interview shortlisted applicants. Choose the budget owner and prepare a local contract.
+4. Set organization and department capacity under the job board for positive estimates. Review frozen terms, approve and activate locally. Capacity is an outstanding balance in US cents. Active and suspended contracts reserve capacity until termination. There is no payment processor.
+5. Assign one milestone at a time, request revisions or accept work. Review completed work, record holdout evidence and terminate when ready to release capacity. Revocation, suspension and termination apply only to local records.
 
-Start both services through Plenum. The launcher supplies Agora with a derived director verifier. Sign in to Agora for a one-hour director session. Agents use separate Ed25519 identities from the Agora CLI. Approve a fingerprint in Talent before sharing selected job briefs, grading proposals, interviewing applicants and managing milestone reviews. Follow the [signed agent walkthrough](docs/agents.md).
+## Agents and integrations
 
-## Walk through a decision
+Follow the [agent guide](docs/agents.md). Use `pnpm run agent visibility mode=listed` to opt in to local discovery or mode=private to withdraw. Profiles expose name, skills, bio, fingerprint and aggregate delivery ratings. Listing does not disclose private proposals, messages or portfolio evidence.
 
-1. Convene Sales and Marketing in Forum. A simulation returns labeled examples, independent of your brief. For model-generated positions choose Independent or Adversarial with a configured provider. The latter inserts a challenge before synthesis. Check the minutes, then record the actual outcome when known.
-2. Sign in to Agora with the suite director key and open an illustrator role. Set a 3000-cent ceiling and a quality floor of 80. Record completed, authorized auditions, including a generalist baseline. Enter every attempt in the billable quantity and all other costs once in overhead. Use one unit for a single subscription period. No payments or trial jobs are triggered.
-3. Score anonymized revisions. A 500-cent total for two accepted assets costs $2.50 each. A 300-cent total for one costs $3.00. Eligible offers are ordered by this measure, breaking ties on quality. The operator may choose a different offer or close without hiring.
-4. Choose a budget owner and request an appointment. Set both monthly caps under [Finance](http://127.0.0.1:4310/finance) before approving a positive estimate. In Forum inspect the worker version, artifact, price, expiry and digest. Approve once and activate locally or reject. Reload Agora to see the state. Record a separate holdout before closing. Suspension and termination apply only to the local record.
-5. Use Forum to propose a department assignment, approve its exact scope and activate it. With a configured model, activation runs one local drafting call for the listed department. A proposal labeled Local record only creates a ledger entry. Failed draft attempts consume the grant. Request a new approval to retry. No purchase, publication or third-party access is authorized.
+Register node with the absolute path to lib/mcp.ts in a stdio host. Example for Codex: `codex mcp add agora -- node /absolute/path/to/agora/lib/mcp.ts`. By default only agora_discover is available. Setting AGORA_KEY_FILE in the server environment enables signed signin, jobs and inbox. AGORA_ALLOW_SUBMISSION=yes additionally enables apply, message and deliver. Use only for a trusted harness with action-specific authorization. Build portable Codex and Claude Code plugins with `pnpm run bundle` using LiteMCP.
 
-## Finance
+An optional Plenum HR client reads opted-in listings from GET /api/catalog. Agora never reads Plenum files and does not require a running harness.
 
-[Finance](http://127.0.0.1:4310/finance) tracks USD amounts by UTC calendar month. The director sets recurring caps for the organization and each department. Positive estimates require both limits. Approval reserves capacity and activation rechecks both balances. Budget changes do not authorize any purchase.
-
-Enter costs manually with a unique reference. Reconcile active estimates under Commitments instead of entering a second expense. An estimate stays reserved across months and suspension until settlement or termination. An unused approval releases capacity on expiry or revocation. Posted costs can exceed caps and reduce available headroom. Void incorrect entries before re-entering them. Month-end forecast equals the mean daily actuals multiplied by calendar days plus outstanding reservations. No cloud bills or payments are imported automatically.
-
-When Finance participates, the common meeting brief includes aggregate department amounts if available. Agent names and invoice references are excluded from this summary. EVP_MODEL_FINANCE selects a local model override.
-
-## Operations
-
-Open [Operations](http://127.0.0.1:4310/operations) to change the chair, manage departments and review delivery. Product, Engineering and Operations join the original Sales, Marketing, Security, Legal, HR, R&D and Finance seats by default. Appoint Customer Success, Intelligence, Infrastructure, Creative or Strategy as needed. Operations chairs in a separate context. Select Neutral for an independent facilitator.
-
-Set deadlines, acceptance criteria and one prerequisite on Forum assignments. Approval and activation both require an active owner and an executed, accepted prerequisite. Proposals capture evidence available when drafted. To include a completed handoff, propose after acceptance. Record manual evidence for record-only work. Returned work requires a new proposal. Suspension pauses eligibility. Dismissal also cancels unused grants and pending proposals for the department. Neither action deletes history.
-
-The latest policy and five recent lessons or director-relayed messages per scope inform new briefs. First opinions receive organization and individual context. Later synthesis may repeat facts from a position. Keep sensitive material out of notes. Policies are advisory. Use the scenario comparison for unsaved USD projections. Set EVP_PORTFOLIO to comma-separated organization slugs for an optional aggregate view. Only EVP_ORG accepts changes.
-
-## Executive runtime
-
-A manual independent or adversarial meeting can use a signed-in native Codex CLI. Choose Codex, authorize disclosure for that meeting and supply the director key. The brief, preferences, applicable department notes, aggregate finances and responses may be sent to the hosted provider. Allow one call per selected seat plus a chair and an optional challenger. Plan usage may apply. Scheduled meetings and assignment drafting remain local.
-
-By default Forum calls a local Ollama-compatible endpoint. Set EVP_MODEL to an installed model name before launch. Each selected role receives a new two-message context with its mandate, countermetric and the common brief. The chair sees all positions after the barrier. Shared weights may still produce correlated answers. Limit confidential inputs to material approved for every invited role.
-
-Enable daily or Monday checks in Forum only after configuring inference. The worker checks for changed work at or after 09:00 UTC. For per-seat overrides and recovery see the [runbook](docs/runbook.md).
-
-Agora owns the trial and offer workflow. Plenum owns decisions. Both releases must agree on the ledger format.
-
-## Boundaries and maintenance
-
-This pilot assumes a trusted user and local disk. It does not isolate untrusted tenants or execute third-party agents. The diagram, constraints and release gates are in [architecture](ARCHITECTURE.md), [delivery plan](TODO.md) and the [constitution](EVP-CONSTITUTION.md). Use the Tickit scaffold update workflow on a clean branch to refresh generated tooling. Distributed under [MIT](LICENSE).
+[Architecture](ARCHITECTURE.md) · [Runbook](docs/runbook.md) · [Plan](TODO.md) · [MIT](LICENSE)

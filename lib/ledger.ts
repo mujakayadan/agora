@@ -13,7 +13,7 @@ function checked(name: string) {
 }
 function root(name = org()) {
   return join(
-    /* turbopackIgnore: true */ process.env.EVP_HOME ?? join(homedir(), ".openevp"),
+    /* turbopackIgnore: true */ process.env.AGORA_HOME ?? join(homedir(), ".agora", "data"),
     checked(name),
   );
 }
@@ -21,10 +21,7 @@ export type Terms = {
   organization: string;
   department?: string;
   agent?: string;
-  dependsOn?: string;
-  deadline?: string;
-  criteria?: string;
-  action: "appoint" | "assign";
+  action: "appoint";
   recipient: string;
   provider: string;
   artifact: string;
@@ -37,21 +34,18 @@ export type RequestRecord = {
   terms: Terms;
   digest: string;
   status: "pending" | "approved" | "rejected" | "revoked" | "executed" | "suspended" | "terminated";
-  draft?: { state: "running" | "ready" | "failed" | "discarded"; text: string };
   receipt?: string;
-  review?: { accepted: boolean; note: string; at: string };
   signature?: string;
 };
 export type Entry = { at: string; summary: string };
 export type Ledger = {
   requests: RequestRecord[];
   events: Entry[];
-  cabinet?: unknown;
+
   market?: unknown;
   talent?: unknown;
-  finance?: unknown;
+  limits?: Record<string, number>;
   departments?: string[];
-  operations?: unknown;
 };
 export function digest(data: unknown) {
   return createHash("sha256").update(JSON.stringify(data)).digest("hex");
@@ -68,7 +62,6 @@ export function propose(s: Ledger, data: Omit<Terms, "organization" | "expires" 
   };
   const item: RequestRecord = { terms, id: randomUUID(), digest: digest(terms), status: "pending" };
   s.requests.unshift(item);
-  if (s.cabinet) (s.cabinet as { revision: number }).revision++;
   log(s, `Requested ${terms.action} · ${terms.recipient} · ${item.id}`);
   return item.id;
 }
@@ -80,7 +73,7 @@ export async function read(name = org()): Promise<Ledger> {
     throw error;
   }
 }
-// Both local applications serialize short mutations. Never hold the lock over a model call.
+// Never hold the write lock over a model call.
 export async function edit<T>(fn: (s: Ledger) => T): Promise<T> {
   const base = root(),
     lock = join(base, "writing");

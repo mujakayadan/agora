@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { contract } from "./contracts.ts";
 import { access, directory } from "./identity.ts";
 import { field, type Ledger, log, numberField, propose } from "./ledger.ts";
 
@@ -60,6 +61,7 @@ export type Opening = {
   id: string;
   title: string;
   shared?: boolean;
+  listed?: boolean;
   category?: string;
   brief: string;
   cap: number;
@@ -89,6 +91,24 @@ export function rank(j: Opening) {
 }
 export function change(s: Ledger, f: FormData) {
   const op = field(f, "op");
+  if (["approve", "reject", "execute", "revoke", "suspend", "terminate"].includes(op))
+    return contract(s, f, op);
+  if (op === "cap") {
+    const owner = field(f, "owner");
+    if (owner !== "Organization" && !activeDepartments(s).includes(owner))
+      throw Error("Unknown owner");
+    s.limits ??= {};
+    s.limits[owner] = numberField(f, "amount", 1000000000);
+    log(s, `Capacity · ${owner} · ${s.limits[owner]} cents`);
+    return;
+  }
+  if (op === "list") {
+    const opening = jobs(s).find((j) => j.id === field(f, "job"));
+    if (!opening || opening.closed || !opening.shared) throw Error("Share with applicants first");
+    opening.listed = !opening.listed;
+    log(s, `Catalog · ${opening.id} · ${opening.listed}`);
+    return;
+  }
   if (op === "access") return access(s, f);
   if (op === "open") {
     jobs(s).unshift({
@@ -109,20 +129,19 @@ export function change(s: Ledger, f: FormData) {
   if (!j || j.closed) throw Error();
   if (op === "share") {
     j.shared = !j.shared;
+    j.listed = false;
     log(s, `Agent visibility · ${j.title} · ${j.shared}`);
     return;
   }
   if (op === "close") {
     if (
-      j.bids.some(
-        (b) =>
-          b.agent &&
-          s.requests.some(
-            (q) =>
-              q.id === b.request &&
-              ["pending", "approved", "executed"].includes(q.status) &&
-              !b.rating,
-          ),
+      j.bids.some((b) =>
+        s.requests.some(
+          (q) =>
+            q.id === b.request &&
+            (["pending", "approved"].includes(q.status) ||
+              (q.status === "executed" && b.agent && !b.rating)),
+        ),
       )
     )
       throw Error("Active work");
