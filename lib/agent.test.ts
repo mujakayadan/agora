@@ -41,7 +41,21 @@ it("accepts fresh signed enrollment once and scopes requests to an organization"
   expect(() => agentAction(state, form)).toThrow();
   expect(() => agentAction(state, request("signin", {}, Date.now() - 120000))).toThrow();
   expect(() => agentAction(state, request("signin", {}, Date.now(), "agora/elsewhere"))).toThrow();
-  expect(() => agentAction(state, request("jobs"))).toThrow();
+  for (const action of ["jobs", "inbox", "apply"]) {
+    expect(agentAction(state, request(action))).toMatchObject({
+      state: "pending",
+      error: "approval_required",
+      next: expect.stringContaining("Approve identity"),
+    });
+  }
+  const agent = directory(state).agents[0];
+  if (!agent) throw Error();
+  agent.state = "blocked";
+  expect(agentAction(state, request("inbox"))).toMatchObject({
+    state: "blocked",
+    error: "agent_blocked",
+  });
+  expect(agentAction(state, request("signin"))).not.toHaveProperty("error");
   const invalid = request("signin");
   invalid.set("payload", request("jobs").get("payload") as string);
   expect(() => agentAction(state, invalid)).toThrow();

@@ -4,9 +4,21 @@ import { field, type Ledger, log, numberField } from "./ledger.ts";
 import { jobs, recordBid } from "./market.ts";
 export function agentAction(s: Ledger, f: FormData) {
   const { agent: a, action, data } = authenticate(s, f);
-  if (action === "register" || action === "signin")
-    return { id: a.id, name: a.name, state: a.state };
-  if (a.state !== "active") throw Error("Approval required");
+  const identity = { id: a.id, name: a.name, state: a.state };
+  const checking = action === "register" || action === "signin";
+  if (a.state !== "active") {
+    const pending = a.state === "pending";
+    const next = pending
+      ? "Director approval required. Sign in to Agora as director, open Talent, verify this ID and select Approve identity. Then retry the command."
+      : "Access blocked. Contact the director to review this identity.";
+    return {
+      ...identity,
+      next,
+      directorUrl: "http://127.0.0.1:4311/?tab=talent",
+      ...(checking ? {} : { error: pending ? "approval_required" : "agent_blocked" }),
+    };
+  }
+  if (checking) return identity;
   const board = jobs(s);
   if (action === "jobs") {
     const search = String(data.get("search") ?? "").toLowerCase();

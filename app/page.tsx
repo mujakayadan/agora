@@ -208,6 +208,7 @@ export default async function Home({
               </p>
             )}
             <form method="post" action={endpoint}>
+              {params.tab === "talent" && <input type="hidden" name="tab" value="talent" />}
               <Input name="key" label="Director key" kind="password" />
               <Op name="login">Open workspace →</Op>
             </form>

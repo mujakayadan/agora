@@ -9,7 +9,10 @@ export async function POST(request: NextRequest) {
   try {
     const f = await request.formData(),
       op = field(f, "op");
-    const res = NextResponse.redirect(home, 303);
+    const res = NextResponse.redirect(
+      op === "login" && f.get("tab") === "talent" ? `${home}?tab=talent` : home,
+      303,
+    );
     if (op === "login" || op === "logout") {
       res.cookies.set(cookieName, op === "login" ? login(field(f, "key")) : "", {
         httpOnly: true,

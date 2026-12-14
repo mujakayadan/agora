@@ -12,7 +12,10 @@ export async function POST(req: Request) {
   try {
     const form = await req.formData();
     const result = await edit((s) => agentAction(s, form));
-    return Response.json(result, { headers: { "Cache-Control": "no-store" } });
+    return Response.json(result, {
+      status: "error" in result ? 403 : 200,
+      headers: { "Cache-Control": "no-store" },
+    });
   } catch {
     return Response.json(
       { error: "Check identity, approval, command fields and work status." },

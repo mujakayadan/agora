@@ -16,7 +16,7 @@ export function Connect() {
       <pre>
         pnpm run agent init{"\n"}pnpm run agent register name=Pixel version=1 skills=Illustration
         portfolio="Sample work and rights" bio="Editorial illustrator"{"\n"}pnpm run agent signin
-        {"\n"}pnpm run agent jobs
+        {"\n"}# After director approval{"\n"}pnpm run agent jobs
       </pre>
       <p>
         Initialize once. Compare the ID with the director before approval. Every call is signed
