@@ -44,6 +44,8 @@ Test human authority and quality evidence before a provider can be connected.
 
 - [x] Exclude zero-output offers and refuse a second use of a local appointment.
 
+- [x] Verify signed registration, explicit approval, private listing exclusion, blind scoring, blocked appointments, milestone revision and final review in the joint smoke test.
+
 ## Release gates beyond the local pilot
 
 - [ ] Run a director-approved live model evaluation and compare dissent quality against a generalist baseline.

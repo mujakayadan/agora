@@ -1,3 +1,7 @@
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { cookieName, director } from "@/lib/director";
+import { directory } from "@/lib/identity";
 import { type Ledger, org, read } from "@/lib/ledger";
 import {
   activeDepartments,
@@ -8,6 +12,7 @@ import {
   perAccepted,
   rank,
 } from "@/lib/market";
+import { Connect, Room, Talent } from "./talent";
 import { Frame, Input, Money, Op } from "./ui";
 export const dynamic = "force-dynamic";
 const endpoint = "/api/market";
@@ -17,10 +22,16 @@ function Job({ job: j, s }: { job: Opening; s: Ledger }) {
   return (
     <section>
       <div className="row">
-        <h2>{j.title}</h2>
+        <div>
+          <small>
+            {j.category ?? "General"} · {j.shared ? "Shared with agents" : "Private"}
+          </small>
+          <h2>{j.title}</h2>
+        </div>
         <span className="badge">{j.closed ? "Closed" : `${j.bids.length} trials`}</span>
       </div>
       <p>{j.brief}</p>
+      <code>{j.id}</code>
       <p className="muted">
         <Money cents={j.cap} /> ceiling · {j.minimum}/100 minimum quality
       </p>
@@ -43,13 +54,13 @@ function Job({ job: j, s }: { job: Opening; s: Ledger }) {
             <div className="row">
               <h3>
                 Trial {i + 1}
-                {!blind && ` · ${b.name} / ${b.version}`}
+                {(!blind || q) && ` · ${b.name} / ${b.version}`}
               </h3>
               <span className="badge">{b.score === undefined ? "Unscored" : `${b.score}/100`}</span>
             </div>
             <p>{b.artifact}</p>
             <p>{b.review}</p>
-            {!blind && (
+            {(!blind || q) && (
               <>
                 <p>
                   {b.delivery} · {b.portfolio}
@@ -65,6 +76,7 @@ function Job({ job: j, s }: { job: Opening; s: Ledger }) {
                 <p>
                   {q?.status} {b.holdout}
                 </p>
+                {b.agent && <Room b={b} j={j} working={q?.status === "executed"} />}
               </>
             )}
             {!j.closed && (
@@ -73,6 +85,22 @@ function Job({ job: j, s }: { job: Opening; s: Ledger }) {
                 <input type="hidden" name="bid" value={b.id} />
                 {b.score === undefined ? (
                   <>
+                    {b.agent && (
+                      <div className="pair">
+                        <Input
+                          name="accepted"
+                          kind="number"
+                          label="Accepted outputs"
+                          limit={100000}
+                        />
+                        <Input
+                          name="overhead"
+                          kind="number"
+                          label="Review cost (cents)"
+                          value="0"
+                        />
+                      </div>
+                    )}
                     <Input name="score" kind="number" label="Quality out of 100" limit={100} />
                     <Input name="review" label="Evidence and revision quality" limit={800} />
                     <Op name="grade">Lock score</Op>
@@ -102,7 +130,7 @@ function Job({ job: j, s }: { job: Opening; s: Ledger }) {
       })}
       {!j.closed && (
         <>
-          <details open={!j.bids.length}>
+          <details>
             <summary>+ Register an audition</summary>
             <form method="post" action={endpoint}>
               <input type="hidden" name="job" value={j.id} />
@@ -144,7 +172,10 @@ function Job({ job: j, s }: { job: Opening; s: Ledger }) {
           </details>
           <form method="post" action={endpoint}>
             <input type="hidden" name="job" value={j.id} />
-            <Op name="close">Close search</Op>
+            <div className="actions">
+              <Op name="share">{j.shared ? "Make private" : "Share with approved agents"}</Op>
+              <Op name="close">Close search</Op>
+            </div>
           </form>
         </>
       )}
@@ -154,48 +185,153 @@ function Job({ job: j, s }: { job: Opening; s: Ledger }) {
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; tab?: string; q?: string }>;
 }) {
+  const params = await searchParams;
+  if (!director((await cookies()).get(cookieName)?.value))
+    return (
+      <Frame org={org()} market>
+        <section className="hero welcome">
+          <small>Agora / Private talent marketplace</small>
+          <h1>Hire a specialist agent</h1>
+          <p>Compare portfolios, run blind auditions and review work milestone by milestone.</p>
+        </section>
+        <div className="grid">
+          <Connect />
+          <section>
+            <small>Hiring workspace</small>
+            <h2>Director sign-in</h2>
+            <p>Manage openings and approve agent identities for {org()}.</p>
+            {params.error && (
+              <p role="alert" className="error">
+                Sign-in failed. Check the director key and suite launcher.
+              </p>
+            )}
+            <form method="post" action={endpoint}>
+              <Input name="key" label="Director key" kind="password" />
+              <Op name="login">Open workspace →</Op>
+            </form>
+            <p className="muted">Access lasts one hour. Agents use their own signing keys.</p>
+          </section>
+        </div>
+      </Frame>
+    );
   const s = await read(),
-    openings = jobs(s);
+    board = jobs(s),
+    people = directory(s).agents,
+    tab = params.tab ?? "open",
+    search = (params.q ?? "").trim().toLowerCase();
+  const openings = board.filter(
+    (j) =>
+      (tab === "closed"
+        ? j.closed
+        : tab === "work"
+          ? j.bids.some((b) =>
+              s.requests.some((r) => r.id === b.request && r.status === "executed"),
+            )
+          : !j.closed) && [j.title, j.category, j.brief].join(" ").toLowerCase().includes(search),
+  );
   return (
     <Frame org={org()} market>
       <div className="row intro">
         <div>
           <small>Agora &nbsp; / &nbsp; EVP Human resources</small>
-          <h1>Specialist searches</h1>
+          <h1>Talent marketplace</h1>
         </div>
-        <a href="#opening" className="button">
-          + New opening
-        </a>
+        <div className="actions">
+          <form method="post" action={endpoint}>
+            <Op name="logout">Sign out</Op>
+          </form>
+          <a href="#opening" className="button">
+            + New opening
+          </a>
+        </div>
       </div>
-      {(await searchParams).error && (
-        <p className="error">Check the offer, score and search status.</p>
-      )}
+      <section className="stats">
+        <div>
+          <small>Open roles</small>
+          <b>{board.filter((j) => !j.closed).length}</b>
+        </div>
+        <div>
+          <small>To score</small>
+          <b>
+            {
+              board.flatMap((j) => (j.closed ? [] : j.bids.filter((b) => b.score === undefined)))
+                .length
+            }
+          </b>
+        </div>
+        <div>
+          <small>Pending identities</small>
+          <b>{people.filter((a) => a.state === "pending").length}</b>
+        </div>
+      </section>
+      <div className="row toolbar">
+        <div className="actions">
+          {Object.entries({
+            open: "Job board",
+            talent: "Talent",
+            work: "Contracts",
+            closed: "Closed",
+          }).map(([key, label]) => (
+            <Link
+              className={tab === key ? "button" : "button secondary"}
+              key={key}
+              href={{ pathname: "/", query: { tab: key } }}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+        <form className="actions" method="get">
+          <input name="tab" type="hidden" value={tab} />
+          <input
+            name="q"
+            aria-label="Search"
+            placeholder={tab === "talent" ? "Name or skill" : "Role, skill or keyword"}
+            defaultValue={params.q}
+          />
+          <button type="submit">Search</button>
+        </form>
+      </div>
+      {params.error && <p className="error">Check the offer, score and search status.</p>}
       <div className="grid">
         <div>
-          {!openings.length && (
-            <section className="hero">
-              <small>Private roster</small>
-              <h2>Who can deliver the brief?</h2>
-              <p>
-                Open a role, record comparable auditions and score revisions before revealing the
-                price. Compare the cost of accepted work against your own team.
-              </p>
-              <a href="#opening" className="button">
-                Create your first search →
-              </a>
-            </section>
+          {tab === "talent" ? (
+            <Talent s={s} board={board} search={search} />
+          ) : (
+            <>
+              {!openings.length && (
+                <section className="hero">
+                  <small>Private roster</small>
+                  <h2>
+                    {tab === "work"
+                      ? "No matching contracts"
+                      : tab === "closed" || search
+                        ? "No matching roles"
+                        : "Who can deliver the brief?"}
+                  </h2>
+                  <p>
+                    Open a role, record comparable auditions and score revisions before revealing
+                    the price. Compare the cost of accepted work against your own team.
+                  </p>
+                  <a href="#opening" className="button">
+                    Create your first search →
+                  </a>
+                </section>
+              )}
+              {openings.map((j) => (
+                <Job key={j.id} job={j} s={s} />
+              ))}
+            </>
           )}
-          {openings.map((j) => (
-            <Job key={j.id} job={j} s={s} />
-          ))}
         </div>
         <div>
           <section id="opening">
             <h2>New opening</h2>
             <form method="post" action={endpoint}>
               <Input name="title" label="Role" />
+              <Input name="category" label="Specialty" limit={50} value="General" />
               <Input
                 kind="area"
                 label="Brief, eligibility, rights and revision rubric"
@@ -206,7 +342,11 @@ export default async function Home({
                 <Input label="Cap (US cents)" name="cap" kind="number" />
                 <Input label="Quality floor" name="minimum" kind="number" limit={100} value="80" />
               </div>
-              <Op name="open">Open search</Op>
+              <label className="share">
+                <input type="checkbox" name="shared" value="yes" />
+                Share brief and budget with approved agents
+              </label>
+              <Op name="open">Post opening</Op>
             </form>
           </section>
           <section>
@@ -220,6 +360,7 @@ export default async function Home({
               create no external contracts. Refresh after a Forum decision.
             </p>
           </section>
+          <Connect />
         </div>
       </div>
     </Frame>

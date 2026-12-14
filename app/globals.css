@@ -367,3 +367,36 @@ code {
     overflow-x: auto;
   }
 }
+.welcome {
+  padding: clamp(24px, 5vw, 60px);
+  background: radial-gradient(circle at 95% 90%, #347964, transparent 45%), var(--pine);
+}
+.welcome h1 {
+  margin: 14px 0;
+}
+.connect pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--wash);
+  font-size: 13px;
+  padding: 14px;
+  border-radius: 10px;
+}
+.toolbar {
+  margin-bottom: 22px;
+}
+.toolbar form,
+.intro form {
+  margin: 0;
+}
+.toolbar input {
+  width: auto;
+}
+.share {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.share input {
+  width: auto;
+}
